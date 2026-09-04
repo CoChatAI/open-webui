@@ -54,6 +54,7 @@
 	export let onSaveTempChat: () => {};
 	export let archiveChatHandler: (id: string) => void;
 	export let moveChatHandler: (id: string, folderId: string) => void;
+	export let pinChatHandler: (id: string) => void;
 
 	let closedBannerIds = [];
 
@@ -198,6 +199,7 @@
 								archiveChatHandler(chat.id);
 							}}
 							{moveChatHandler}
+							{pinChatHandler}
 						>
 							<button
 								class="flex cursor-pointer px-2 py-2 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-850 transition"

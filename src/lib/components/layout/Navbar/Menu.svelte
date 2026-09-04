@@ -23,7 +23,7 @@
 		artifactContents
 	} from '$lib/stores';
 	import { flyAndScale } from '$lib/utils/transitions';
-	import { getChatById } from '$lib/apis/chats';
+	import { getChatById, getChatPinnedStatusById } from '$lib/apis/chats';
 
 	import Dropdown from '$lib/components/common/Dropdown.svelte';
 	import Tags from '$lib/components/chat/Tags.svelte';
@@ -34,6 +34,8 @@
 	import Folder from '$lib/components/icons/Folder.svelte';
 	import Share from '$lib/components/icons/Share.svelte';
 	import ArchiveBox from '$lib/components/icons/ArchiveBox.svelte';
+	import Bookmark from '$lib/components/icons/Bookmark.svelte';
+	import BookmarkSlash from '$lib/components/icons/BookmarkSlash.svelte';
 	import Messages from '$lib/components/chat/Messages.svelte';
 	import Download from '$lib/components/icons/Download.svelte';
 
@@ -43,6 +45,7 @@
 
 	export let shareHandler: Function;
 	export let moveChatHandler: Function;
+	export let pinChatHandler: Function;
 
 	export let archiveChatHandler: Function;
 
@@ -51,7 +54,19 @@
 	export let chat;
 	export let onClose: Function = () => {};
 
+	let show = false;
+	let pinned = false;
 	let showFullMessages = false;
+
+	const checkPinned = async () => {
+		if (chat?.id) {
+			pinned = await getChatPinnedStatusById(localStorage.token, chat.id);
+		}
+	};
+
+	$: if (show) {
+		checkPinned();
+	}
 
 	const getChatAsText = async () => {
 		const history = chat.chat.history;
@@ -269,6 +284,7 @@
 {/if}
 
 <Dropdown
+	bind:show
 	on:change={(e) => {
 		if (e.detail === false) {
 			onClose();
@@ -436,6 +452,22 @@
 
 			{#if !$temporaryChatEnabled && chat?.id}
 				<hr class="border-gray-50/30 dark:border-gray-800/30 my-1" />
+
+				<DropdownMenu.Item
+					class="flex gap-2 items-center px-3 py-1.5 text-sm cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 rounded-xl select-none w-full"
+					id="chat-pin-button"
+					on:click={() => {
+						pinChatHandler(chat.id);
+					}}
+				>
+					{#if pinned}
+						<BookmarkSlash strokeWidth="1.5" />
+						<div class="flex items-center">{$i18n.t('Unpin')}</div>
+					{:else}
+						<Bookmark strokeWidth="1.5" />
+						<div class="flex items-center">{$i18n.t('Pin')}</div>
+					{/if}
+				</DropdownMenu.Item>
 
 				{#if $folders.length > 0}
 					<DropdownMenu.Sub>

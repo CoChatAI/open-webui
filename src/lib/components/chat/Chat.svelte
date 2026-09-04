@@ -65,6 +65,7 @@
 		getChatList,
 		getPinnedChatList,
 		getTagsById,
+		toggleChatPinnedStatusById,
 		updateChatById,
 		updateChatFolderIdById
 	} from '$lib/apis/chats';
@@ -2349,6 +2350,19 @@
 			toast.error($i18n.t('Failed to move chat'));
 		}
 	};
+
+	const pinChatHandler = async (chatId) => {
+		const res = await toggleChatPinnedStatusById(localStorage.token, chatId).catch((error) => {
+			toast.error(`${error}`);
+			return null;
+		});
+
+		if (res) {
+			currentChatPage.set(1);
+			await chats.set(await getChatList(localStorage.token, $currentChatPage));
+			await pinnedChats.set(await getPinnedChatList(localStorage.token));
+		}
+	};
 </script>
 
 <svelte:head>
@@ -2431,6 +2445,7 @@
 						{initNewChat}
 						archiveChatHandler={() => {}}
 						{moveChatHandler}
+						{pinChatHandler}
 						onSaveTempChat={async () => {
 							try {
 								if (!history?.currentId || !Object.keys(history.messages).length) {
